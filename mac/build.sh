@@ -6,12 +6,20 @@ version=$(cat version.txt)
 out=build; app="$out/SLM Optimizations.app"
 rm -rf "$out"; mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 flags=(-swift-version 5 -parse-as-library)
+# Errors also go to GitHub's summary, so they can be read without opening the log.
+compile() {
+  local log; log=$(mktemp)
+  if swiftc "${flags[@]}" "$@" >"$log" 2>&1; then rm "$log"; return 0; fi
+  grep -E "^[A-Za-z]+\.swift:.*error:" "$log" | sort -u | head -9 | sed "s/^/::error::/" || true; cat "$log"; return 1
+}
 
-swiftc "${flags[@]}" Core.swift Words.swift Tests.swift -o "$out/tests" & a=$!
-swiftc "${flags[@]}" -O -target arm64-apple-macos13.0 Core.swift Words.swift Cat.swift App.swift -o "$out/arm" & b=$!
-swiftc "${flags[@]}" -O -target x86_64-apple-macos13.0 Core.swift Words.swift Cat.swift App.swift -o "$out/intel" & c=$!
+compile Core.swift Words.swift Tests.swift -o "$out/tests" & a=$!
+compile -O -target arm64-apple-macos13.0 Core.swift Words.swift Cat.swift App.swift -o "$out/arm" & b=$!
+compile -O -target x86_64-apple-macos13.0 Core.swift Words.swift Cat.swift App.swift -o "$out/intel" & c=$!
 wait $a; wait $b; wait $c
-"$out/tests"
+"$out/tests" > "$out/tests.txt" || { cat "$out/tests.txt"; grep FAIL "$out/tests.txt" | sed "s/^/::error::/" || true; exit 1; }
+cat "$out/tests.txt"
+echo "::notice::$(grep -c ^OK "$out/tests.txt") tests passed. $(grep "this Mac" "$out/tests.txt" | tr -s " " | tr "\n" ";")"
 
 lipo -create "$out/arm" "$out/intel" -output "$app/Contents/MacOS/SLM Optimizations"
 mkdir "$out/icon.iconset"

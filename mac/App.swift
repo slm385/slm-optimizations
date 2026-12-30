@@ -48,14 +48,22 @@ final class Model: ObservableObject {
     @Published var page = Page.overview
     @Published var message: (title: String, text: String)?
     @Published var happy = false
-    @Published var cpu = 0.0, history = [Double](repeating: 0, count: 60)
-    @Published var memory = Meters.memory(), disk = Meters.disk()
-    @Published var results: [String: CleanResult] = [:], chosen = Set<String>(), cleaning = false, cleanNote = ""
-    @Published var files: [BigFile] = [], searching = false, searched = false
+    @Published var cpu = 0.0
+    @Published var history = [Double](repeating: 0, count: 60)
+    @Published var memory = Meters.memory()
+    @Published var disk = Meters.disk()
+    @Published var results: [String: CleanResult] = [:]
+    @Published var chosen = Set<String>()
+    @Published var cleaning = false
+    @Published var cleanNote = ""
+    @Published var files: [BigFile] = []
+    @Published var searching = false
+    @Published var searched = false
     @Published var apps: [AppMemory] = []
     @Published var startup: [StartupItem] = []
     @Published var games: [MinecraftGame] = []
-    @Published var tweaksOn = Set<String>(), tweaksBack = false
+    @Published var tweaksOn = Set<String>()
+    @Published var tweaksBack = false
     @Published var update: String?
 
     let targets = Cleaner.targets(home: home)
