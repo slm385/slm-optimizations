@@ -11,21 +11,30 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: bash mac/build.sh
       - name: Pictures of every page
         run: |
-          mkdir mac/build/pictures
-          "mac/build/SLM Optimizations.app/Contents/MacOS/SLM Optimizations" --shots "$PWD/mac/build/pictures" &
-          app=$!
-          for i in $(seq 60); do kill -0 $app 2>/dev/null || break; sleep 1; done
-          kill $app 2>/dev/null && echo "The app did not stop by itself" && exit 1
-          ls -l mac/build/pictures
-      - uses: actions/upload-artifact@v4
-        if: always()
+          app="mac/build/SLM Optimizations.app/Contents/MacOS/SLM Optimizations"
+          for language in en nl; do
+            mkdir -p "mac/build/pictures/$language"
+            "$app" --shots "$PWD/mac/build/pictures/$language" -AppleLanguages "($language)" &
+            id=$!
+            for i in $(seq 60); do kill -0 $id 2>/dev/null || break; sleep 1; done
+            kill $id 2>/dev/null && echo "::error::The app did not stop by itself" && exit 1
+            wait $id
+          done
+          cd mac/build
+          { echo '<!DOCTYPE html><meta charset="utf-8"><title>Pictures</title><body style="background:#333;color:#fff;font:16px sans-serif">'
+            for file in pictures/*/*.png; do echo "<p>$file</p><img width=\"1080\" src=\"data:image/png;base64,$(base64 -i "$file" | tr -d '\n')\">"; done; } > pictures.html
+          ls -l pictures/* pictures.html
+      - uses: actions/upload-artifact@v7
+        with:
+          path: mac/build/pictures.html
+          archive: false
+      - uses: actions/upload-artifact@v7
         with:
           name: SLM-Optimizations-Mac
           path: |
             mac/build/SLM-Optimizations-Mac.dmg
             mac/build/mac-update.txt
-            mac/build/pictures
