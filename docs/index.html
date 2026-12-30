@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SLM Optimizations</title>
+<meta name="description" content="A free optimizer for Windows and Mac. Everything it changes can be put back.">
+<link rel="icon" href="icon.png">
+<style>
+  :root { color-scheme: dark; --accent: #ff8a47; --text: #f1f3f5; --muted: #a6afba; --panel: #1d2127; --line: #363e49; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #14171c; color: var(--text); font: 17px/1.55 "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif; }
+  main { max-width: 1060px; margin: 0 auto; padding: 48px 24px 64px; }
+  h1, h2, .button { font-family: Bahnschrift, "DIN Alternate", "Segoe UI", sans-serif; }
+  .name { display: flex; align-items: center; gap: 14px; margin-bottom: 56px; font-size: 18px; }
+  .name img { width: 40px; height: 40px; }
+  h1 { font-size: clamp(34px, 6vw, 58px); line-height: 1.08; margin: 0 0 18px; max-width: 15ch; text-wrap: balance; }
+  .lead { color: var(--muted); max-width: 56ch; margin: 0 0 32px; }
+  .button { display: inline-block; background: var(--accent); color: #14171c; font-size: 20px; font-weight: 700; text-decoration: none; padding: 15px 28px; border-radius: 10px; transition: transform .18s; }
+  .button:hover { transform: translateY(-3px); }
+  .button:active { transform: scale(.96); }
+  a { color: var(--accent); }
+  a:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+  .other { margin: 16px 0 0; color: var(--muted); }
+  .steps { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 22px 26px; margin: 40px 0 0; max-width: 700px; }
+  .steps h2 { font-size: 20px; margin: 0 0 8px; }
+  .steps ol { margin: 0; padding-left: 22px; }
+  .steps li { margin: 6px 0; }
+  .picture { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 12px; margin-top: 48px; }
+  [hidden] { display: none; }
+  @media (prefers-reduced-motion: reduce) { .button { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="name"><img src="icon.png" alt=""><strong>SLM Optimizations</strong></div>
+  <h1>A faster computer, and always a way back</h1>
+  <p class="lead">Clean up, find large files, set Minecraft to fps and switch on safe tweaks. Free for Windows and Mac. Everything it sets can be put back.</p>
+
+  <!-- Without JavaScript both choices stay visible. -->
+  <p id="windows"><a class="button" href="https://github.com/slm385/slm-optimizations/releases/latest/download/SLM-Optimizations-Setup.exe">Download for Windows</a></p>
+  <p id="mac"><a class="button" href="https://github.com/slm385/slm-optimizations/releases/latest/download/SLM-Optimizations-Mac.dmg">Download for Mac</a></p>
+  <p class="other" id="to-mac" hidden>Not on Windows? <a href="#mac">Get the Mac version</a></p>
+  <p class="other" id="to-windows" hidden>Not on a Mac? <a href="#windows">Get the Windows version</a></p>
+
+  <section class="steps" id="mac-steps">
+    <h2>Opening it on a Mac the first time</h2>
+    <ol>
+      <li>Open the download and drag the app to Applications.</li>
+      <li>Open the app. macOS says it can't check it, because it has no paid Apple signature.</li>
+      <li>Only go on if you got it from this page and trust it: open System Settings, then Privacy &amp; Security, and click Open Anyway.</li>
+    </ol>
+    <p class="other">Needs macOS 13 or newer. Works with Apple and Intel chips.</p>
+  </section>
+
+  <img class="picture" id="picture" src="windows.png" width="1100" height="760" alt="The overview in SLM Optimizations, with a score and meters for disk, memory and processor">
+</main>
+<script>
+  // Shows the version for this computer first. An iPad also calls itself a Mac, but has a touch screen.
+  const show = system => {
+    for (const s of ["windows", "mac"]) document.getElementById(s).hidden = s !== system;
+    document.getElementById("to-mac").hidden = system !== "windows";
+    document.getElementById("to-windows").hidden = system !== "mac";
+    document.getElementById("mac-steps").hidden = system !== "mac";
+  };
+  const detect = (agent, touch) => /Macintosh|Mac OS X/.test(agent) && !/iPhone|iPad/.test(agent) && touch < 2 ? "mac" : /Windows/.test(agent) ? "windows" : null;
+  const system = detect(navigator.userAgent, navigator.maxTouchPoints || 0);
+  if (system) show(system);
+  addEventListener("hashchange", () => { const s = location.hash.slice(1); if (s === "mac" || s === "windows") show(s); });
+</script>
+</body>
+</html>
